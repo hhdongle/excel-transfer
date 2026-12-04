@@ -19,7 +19,7 @@ export function extractAdvertisement(workbooks) {
       for (const row of sheet.rows.slice(header + 1)) {
         if (columns.every((column, index) => label(row[column]) === keys[index])) continue;
         const values = columns.map(column => clean(row[column]));
-        if (values[2]) lines.push(values.join('\t'));
+        if (values[2] || values[0] === '장학헌금') lines.push(values.join('\t'));
       }
     }
     if (!found) throw new Error(`${workbook.name}: 과목·헌금자·적요 열이 있는 시트를 찾을 수 없습니다.`);

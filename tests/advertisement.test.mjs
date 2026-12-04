@@ -20,6 +20,14 @@ test('searches all sheets and allows empty result', () => {
   const input = book([['다른 표']]); input.sheets.push({name:'내역',rows:[header]});
   assert.deepEqual(extractAdvertisement([input,book([header])]),{count:0,text:''});
 });
+
+test('includes scholarship offerings with blank notes in either file without including other blank offerings', () => {
+  const first = book([header,['장학헌금','가',null],['장학헌금','나',''],['장학헌금','다',' \t '],
+    ['장학헌금','라'],['감사헌금','마',''],['장학헌금지원','바',null]]);
+  const second = book([['적요','헌금자','과목'],['','사',' 장학헌금 '],['내용','아','장학헌금']]);
+  assert.deepEqual(extractAdvertisement([first,second]), {count:6,
+    text:'장학헌금\t가\t\r\n장학헌금\t나\t\r\n장학헌금\t다\t\r\n장학헌금\t라\t\r\n장학헌금\t사\t\r\n장학헌금\t아\t내용\r\n'});
+});
 test('rejects missing/duplicate headers and wrong number of files', () => {
   assert.throws(()=>extractAdvertisement([]),/2개/);
   assert.throws(()=>extractAdvertisement([book([header]),book([['과목','적요']])]),/찾을 수 없습니다/);

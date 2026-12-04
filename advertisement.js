@@ -1,4 +1,4 @@
-import { extractAdvertisement } from './advertisement-data.js?v=20261204';
+import { extractAdvertisement } from './advertisement-data.js?v=20261204-scholarship';
 const $ = id => document.getElementById(id);
 let result = null;
 function reset() {
@@ -31,7 +31,7 @@ $('extract-form').addEventListener('submit', async event => {
     result = extractAdvertisement(workbooks);
     $('preview').value = result.text;
     $('download').disabled = !result.count;
-    $('status').textContent = result.count ? `${result.count}행을 추출했습니다. 내용을 확인하고 텍스트 파일을 저장하세요.` : '적요가 있는 행이 없습니다.';
+    $('status').textContent = result.count ? `${result.count}행을 추출했습니다. 내용을 확인하고 텍스트 파일을 저장하세요.` : '적요가 있는 행이나 장학헌금 항목이 없습니다.';
   } catch (error) { $('status').textContent = `추출 실패: ${error.message}`; }
   finally { $('extract').disabled = false; inputs.forEach(id => $(id).disabled = false); }
 });
