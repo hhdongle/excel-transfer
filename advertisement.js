@@ -5,16 +5,21 @@ function reset() {
   result = null; $('preview').value = ''; $('download').disabled = true;
   $('status').textContent = '엑셀 파일 2개를 선택하고 텍스트 추출을 누르세요.';
 }
-for (const id of ['file-one','file-two']) $(id).addEventListener('change', reset);
+$('excel-files').addEventListener('change', () => {
+  reset();
+  const files = Array.from($('excel-files').files);
+  $('selected-files').textContent = files.length ? `${files.length}개 선택: ${files.map(file => file.name).join(', ')}` : '선택한 파일이 없습니다.';
+  if (files.length !== 2) $('status').textContent = '엑셀 파일을 정확히 2개 선택하세요.';
+});
 $('extract-form').addEventListener('submit', async event => {
   event.preventDefault(); reset();
   $('extract').disabled = true;
-  const inputs = ['file-one','file-two'];
-  const files = inputs.map(id => $(id).files[0]);
+  const inputs = ['excel-files'];
+  const files = Array.from($('excel-files').files);
   inputs.forEach(id => $(id).disabled = true);
   try {
     if (!window.XLSX) throw new Error('엑셀 읽기 기능을 불러오지 못했습니다. 새로고침하세요.');
-    if (files.some(file => !file)) throw new Error('엑셀 파일을 2개 선택하세요.');
+    if (files.length !== 2) throw new Error('엑셀 파일을 정확히 2개 선택하세요.');
     const workbooks = [];
     for (const file of files) {
       if (!/\.xlsx?$/i.test(file.name)) throw new Error(`${file.name}: .xls 또는 .xlsx 파일을 선택하세요.`);
