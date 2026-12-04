@@ -1,8 +1,9 @@
-import { extractAdvertisement } from './advertisement-data.js?v=20261204-scholarship';
+import { extractAdvertisement, groupAdvertisementText } from './advertisement-data.js?v=20261204-columns';
 const $ = id => document.getElementById(id);
 let result = null;
 function reset() {
-  result = null; $('preview').value = ''; $('download').disabled = true;
+  result = null; $('preview').value = ''; $('grouped-preview').value = '';
+  $('download').disabled = true; $('download-grouped').disabled = true;
   $('status').textContent = '엑셀 파일 2개를 선택하고 텍스트 추출을 누르세요.';
 }
 $('excel-files').addEventListener('change', () => {
@@ -30,15 +31,20 @@ $('extract-form').addEventListener('submit', async event => {
     }
     result = extractAdvertisement(workbooks);
     $('preview').value = result.text;
+    result.groupedText = groupAdvertisementText(result.text);
+    $('grouped-preview').value = result.groupedText;
     $('download').disabled = !result.count;
+    $('download-grouped').disabled = !result.count;
     $('status').textContent = result.count ? `${result.count}행을 추출했습니다. 내용을 확인하고 텍스트 파일을 저장하세요.` : '적요가 있는 행이나 장학헌금 항목이 없습니다.';
   } catch (error) { $('status').textContent = `추출 실패: ${error.message}`; }
   finally { $('extract').disabled = false; inputs.forEach(id => $(id).disabled = false); }
 });
-$('download').addEventListener('click', () => {
+function downloadText(text, filename) {
   if (!result?.count) return;
-  const url = URL.createObjectURL(new Blob(['\uFEFF', result.text], { type: 'text/plain;charset=utf-8' }));
-  const link = document.createElement('a'); link.href = url; link.download = '광고_추출.txt';
+  const url = URL.createObjectURL(new Blob(['\uFEFF', text], { type: 'text/plain;charset=utf-8' }));
+  const link = document.createElement('a'); link.href = url; link.download = filename;
   document.body.append(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
+}
+$('download').addEventListener('click', () => downloadText(result?.text, '광고_추출.txt'));
+$('download-grouped').addEventListener('click', () => downloadText(result?.groupedText, '광고_이름목록.txt'));

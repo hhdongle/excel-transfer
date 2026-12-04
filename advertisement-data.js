@@ -1,6 +1,20 @@
 const clean = value => String(value ?? '').replace(/[\r\n\t\u0085\u2028\u2029]+/g, ' ').trim();
 const label = value => clean(value).replace(/\s/g, '');
 
+export function groupAdvertisementText(text) {
+  const groups = new Map();
+  for (const line of text.split(/\r?\n/)) {
+    if (!line) continue;
+    const [subject = '', donor = '', notes = ''] = line.split('\t');
+    const key = JSON.stringify([subject, notes]);
+    if (!groups.has(key)) groups.set(key, { subject, notes, names: [] });
+    if (donor) groups.get(key).names.push(donor);
+  }
+  return Array.from(groups.values(), ({ subject, notes, names }) =>
+    `${subject}${notes ? `-${notes}` : ''}${names.length ? ` ${names.join(', ')}` : ''}`
+  ).join('\r\n');
+}
+
 export function extractAdvertisement(workbooks) {
   if (workbooks.length !== 2) throw new Error('엑셀 파일을 정확히 2개 선택하세요.');
   const lines = [];

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const source = await readFile(new URL('../advertisement-data.js', import.meta.url), 'utf8');
-const { extractAdvertisement } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+const { extractAdvertisement, groupAdvertisementText } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const book = (rows, name = '입력.xlsx') => ({name, sheets:[{name:'시트1',rows}]});
 const header = ['과목','헌금자','적요'];
 test('combines two files in order, ignores blank notes and preserves duplicate rows', () => {
@@ -32,4 +32,18 @@ test('rejects missing/duplicate headers and wrong number of files', () => {
   assert.throws(()=>extractAdvertisement([]),/2개/);
   assert.throws(()=>extractAdvertisement([book([header]),book([['과목','적요']])]),/찾을 수 없습니다/);
   assert.throws(()=>extractAdvertisement([book([[...header,'적요']]),book([header])]),/중복/);
+});
+
+test('groups by subject and notes across files, preserving first appearance and duplicate names', () => {
+  const result = extractAdvertisement([
+    book([header,['감사헌금','가','생일'],['감사헌금','나','건강'],['장학헌금','다','']]),
+    book([header,['감사헌금','라','생일'],['감사헌금','가','생일'],['장학헌금','마',null],['선교헌금','바','생일']])
+  ]);
+  assert.equal(groupAdvertisementText(result.text), '감사헌금-생일 가, 라, 가\r\n감사헌금-건강 나\r\n장학헌금 다, 마\r\n선교헌금-생일 바');
+  assert.equal(result.count,7);
+});
+
+test('grouping handles no rows and missing donors without inventing names', () => {
+  assert.equal(groupAdvertisementText(''),'');
+  assert.equal(groupAdvertisementText('감사헌금\t\t감사\r\n장학헌금\t\t\r\n'),'감사헌금-감사\r\n장학헌금');
 });
