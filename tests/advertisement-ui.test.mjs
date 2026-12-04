@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 
 const source = (await readFile(new URL('../advertisement.js', import.meta.url), 'utf8')).replace(/^import .*;\r?\n/, '');
 function setup() {
-  const elements = Object.fromEntries(['extract','excel-files','extract-form','preview','grouped-preview','download','download-grouped','selected-files','status']
+  const elements = Object.fromEntries(['extract','excel-files','extract-form','preview','grouped-preview','selected-files','status']
     .map(id => [id,{ files:[], disabled:false, hidden:false, value:'', textContent:'', events:{}, addEventListener(type, handler) { this.events[type] = handler; } }]));
   vm.runInNewContext(source, {
     document:{ getElementById: id => elements[id] },
@@ -42,7 +42,7 @@ test('successful extraction hides completion text and re-enables button after pr
   assert.equal(elements.status.textContent,'');
   assert.equal(elements.status.hidden,true);
   assert.equal(elements.preview.value,'후원금\t이름\t감사\r\n');
-  assert.equal(elements['download-grouped'].disabled,false);
+  assert.equal(elements['grouped-preview'].value,'감사 : 이름');
 });
 
 test('invalid count cannot be submitted programmatically and errors remain visible', async () => {

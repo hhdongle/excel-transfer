@@ -1,6 +1,5 @@
 import { extractAdvertisement, groupAdvertisementText } from './advertisement-data.js?v=20261204-accounts';
 const $ = id => document.getElementById(id);
-let result = null;
 let busy = false;
 function updateExtractButton() {
   $('extract').disabled = busy || $('excel-files').files.length !== 2;
@@ -10,8 +9,7 @@ function status(text) {
   $('status').hidden = !text;
 }
 function reset() {
-  result = null; $('preview').value = ''; $('grouped-preview').value = '';
-  $('download').disabled = true; $('download-grouped').disabled = true;
+  $('preview').value = ''; $('grouped-preview').value = '';
   status('');
 }
 $('excel-files').addEventListener('change', () => {
@@ -40,23 +38,12 @@ $('extract-form').addEventListener('submit', async event => {
       workbooks.push({ name: file.name, sheets: workbook.SheetNames.map(name => ({ name,
         rows: window.XLSX.utils.sheet_to_json(workbook.Sheets[name], { header: 1, defval: '', raw: false }) })) });
     }
-    result = extractAdvertisement(workbooks);
+    const result = extractAdvertisement(workbooks);
     $('preview').value = result.text;
     result.groupedText = groupAdvertisementText(result.text);
     $('grouped-preview').value = result.groupedText;
-    $('download').disabled = !result.count;
-    $('download-grouped').disabled = !result.groupedText;
     status(result.count ? '' : '적요가 있는 행이나 장학헌금 항목이 없습니다.');
   } catch (error) { status(`추출 실패: ${error.message}`); }
   finally { busy = false; inputs.forEach(id => $(id).disabled = false); updateExtractButton(); }
 });
-function downloadText(text, filename) {
-  if (!result?.count) return;
-  const url = URL.createObjectURL(new Blob(['\uFEFF', text], { type: 'text/plain;charset=utf-8' }));
-  const link = document.createElement('a'); link.href = url; link.download = filename;
-  document.body.append(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-$('download').addEventListener('click', () => downloadText(result?.text, '광고_추출.txt'));
-$('download-grouped').addEventListener('click', () => downloadText(result?.groupedText, '광고_이름목록.txt'));
 updateExtractButton();
