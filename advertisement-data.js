@@ -5,12 +5,18 @@ export function groupAdvertisementText(text) {
   const groups = new Map();
   for (const line of text.split(/\r?\n/)) {
     if (!line) continue;
-    const [, donor = '', notes = ''] = line.split('\t');
-    if (!groups.has(notes)) groups.set(notes, { notes, names: [] });
-    if (donor) groups.get(notes).names.push(donor);
+    const [subject = '', donor = '', notes = ''] = line.split('\t');
+    const account = label(subject);
+    const scholarship = account === '장학헌금';
+    if (!scholarship && account !== '후원금' && account !== '주일헌금-특별감사') continue;
+    if (!scholarship && !notes) continue;
+    const title = scholarship ? '장학헌금' : notes;
+    const key = JSON.stringify([scholarship, title]);
+    if (!groups.has(key)) groups.set(key, { title, names: [] });
+    if (donor) groups.get(key).names.push(donor);
   }
-  return Array.from(groups.values(), ({ notes, names }) =>
-    `${notes || '적요 없음'} : ${names.join(', ')}`
+  return Array.from(groups.values(), ({ title, names }) =>
+    `${title} : ${names.join(', ')}`
   ).join('\r\n');
 }
 

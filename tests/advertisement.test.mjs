@@ -34,16 +34,22 @@ test('rejects missing/duplicate headers and wrong number of files', () => {
   assert.throws(()=>extractAdvertisement([book([[...header,'적요']]),book([header])]),/중복/);
 });
 
-test('groups only by notes across subjects and files, preserving first appearance and duplicate names', () => {
+test('only sponsorship, scholarships and Sunday special thanks appear in grouped output', () => {
   const result = extractAdvertisement([
-    book([header,['감사헌금','가','생일'],['감사헌금','나','건강'],['장학헌금','다','']]),
-    book([header,['감사헌금','라','생일'],['감사헌금','가','생일'],['장학헌금','마',null],['선교헌금','바','생일']])
+    book([header,['후원금','가','선교사'],['주일헌금 - 특별감사','나','생일'],['장학헌금','다','']]),
+    book([header,['후원금','라','선교사'],['후원금','가','선교사'],['장학헌금','마','다른 적요'],['선교헌금','바','생일'],['주일헌금-특별감사','사','생일']])
   ]);
-  assert.equal(groupAdvertisementText(result.text), '생일 : 가, 라, 가, 바\r\n건강 : 나\r\n적요 없음 : 다, 마');
-  assert.equal(result.count,7);
+  assert.equal(groupAdvertisementText(result.text), '선교사 : 가, 라, 가\r\n생일 : 나, 사\r\n장학헌금 : 다, 마');
+  assert.equal(result.count,8);
 });
 
 test('grouping handles no rows and missing donors without inventing names', () => {
   assert.equal(groupAdvertisementText(''),'');
-  assert.equal(groupAdvertisementText('감사헌금\t\t감사\r\n장학헌금\t\t\r\n'),'감사 : \r\n적요 없음 : ');
+  assert.equal(groupAdvertisementText('후원금\t\t감사\r\n장학헌금\t\t\r\n'),'감사 : \r\n장학헌금 : ');
+});
+
+test('excludes all other accounts even when notes match allowed accounts', () => {
+  const rows = ['주일헌금 - 십일조','감사헌금','특별감사','장학헌금지원','기타후원금','건축헌금']
+    .map(subject => `${subject}\t이름\t감사`).join('\r\n');
+  assert.equal(groupAdvertisementText(rows),'');
 });
