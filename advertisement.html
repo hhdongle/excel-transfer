@@ -6,7 +6,7 @@
   <title>광고 | Excel Transfer</title>
   <link rel="stylesheet" href="transfer.css">
   <script src="vendor/xlsx-style.bundle.js" defer></script>
-  <script type="module" src="advertisement.js?v=20261204-columns"></script>
+  <script type="module" src="advertisement.js?v=20261204-notes"></script>
   <style>
     .file-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; margin:20px 0; }
     .file-grid label { display:grid; gap:10px; padding:20px; background:#f5f7f4; border:1px solid #dce5dd; border-radius:10px; }
@@ -38,7 +38,7 @@
     </section>
     <div class="results-grid">
       <section class="panel"><h2><label for="preview">추출 결과</label></h2><p class="hint">과목·헌금자·적요를 원래 순서대로 표시합니다.</p><textarea id="preview" readonly placeholder="추출한 내용이 여기에 표시됩니다."></textarea><div class="actions"><button id="download" type="button" class="secondary" disabled>추출 결과 저장</button></div></section>
-      <section class="panel"><h2><label for="grouped-preview">과목·적요별 이름 목록</label></h2><p class="hint">같은 과목·적요를 한 줄로 묶고 이름을 콤마로 구분합니다. 적요가 없으면 과목만 표시합니다.</p><textarea id="grouped-preview" readonly placeholder="예: 감사헌금-생일감사 홍길동, 김철수"></textarea><div class="actions"><button id="download-grouped" type="button" class="secondary" disabled>이름 목록 저장</button></div></section>
+      <section class="panel"><h2><label for="grouped-preview">적요별 이름 목록</label></h2><p class="hint">같은 적요를 한 줄로 묶고 이름을 콤마로 구분합니다. 적요가 없는 장학헌금은 ‘적요 없음’으로 표시합니다.</p><textarea id="grouped-preview" readonly placeholder="예: 생일감사 : 홍길동, 김철수"></textarea><div class="actions"><button id="download-grouped" type="button" class="secondary" disabled>이름 목록 저장</button></div></section>
     </div>
     <p class="hint">파일은 브라우저에서 처리하며 서버에 업로드하지 않습니다. 각 결과를 한글을 지원하는 UTF-8 텍스트 파일로 저장합니다.</p>
   </main>

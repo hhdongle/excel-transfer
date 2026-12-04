@@ -1,4 +1,4 @@
-import { extractAdvertisement, groupAdvertisementText } from './advertisement-data.js?v=20261204-columns';
+import { extractAdvertisement, groupAdvertisementText } from './advertisement-data.js?v=20261204-notes';
 const $ = id => document.getElementById(id);
 let result = null;
 function reset() {

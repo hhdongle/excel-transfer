@@ -5,13 +5,12 @@ export function groupAdvertisementText(text) {
   const groups = new Map();
   for (const line of text.split(/\r?\n/)) {
     if (!line) continue;
-    const [subject = '', donor = '', notes = ''] = line.split('\t');
-    const key = JSON.stringify([subject, notes]);
-    if (!groups.has(key)) groups.set(key, { subject, notes, names: [] });
-    if (donor) groups.get(key).names.push(donor);
+    const [, donor = '', notes = ''] = line.split('\t');
+    if (!groups.has(notes)) groups.set(notes, { notes, names: [] });
+    if (donor) groups.get(notes).names.push(donor);
   }
-  return Array.from(groups.values(), ({ subject, notes, names }) =>
-    `${subject}${notes ? `-${notes}` : ''}${names.length ? ` ${names.join(', ')}` : ''}`
+  return Array.from(groups.values(), ({ notes, names }) =>
+    `${notes || '적요 없음'} : ${names.join(', ')}`
   ).join('\r\n');
 }
 
