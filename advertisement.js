@@ -1,20 +1,31 @@
 import { extractAdvertisement, groupAdvertisementText } from './advertisement-data.js?v=20261204-accounts';
 const $ = id => document.getElementById(id);
 let result = null;
+let busy = false;
+function updateExtractButton() {
+  $('extract').disabled = busy || $('excel-files').files.length !== 2;
+}
+function status(text) {
+  $('status').textContent = text;
+  $('status').hidden = !text;
+}
 function reset() {
   result = null; $('preview').value = ''; $('grouped-preview').value = '';
   $('download').disabled = true; $('download-grouped').disabled = true;
-  $('status').textContent = '엑셀 파일 2개를 선택하고 텍스트 추출을 누르세요.';
+  status('');
 }
 $('excel-files').addEventListener('change', () => {
   reset();
   const files = Array.from($('excel-files').files);
   $('selected-files').textContent = files.length ? `${files.length}개 선택: ${files.map(file => file.name).join(', ')}` : '선택한 파일이 없습니다.';
-  if (files.length !== 2) $('status').textContent = '엑셀 파일을 정확히 2개 선택하세요.';
+  if (files.length && files.length !== 2) status('엑셀 파일을 정확히 2개 선택하세요.');
+  updateExtractButton();
 });
 $('extract-form').addEventListener('submit', async event => {
-  event.preventDefault(); reset();
-  $('extract').disabled = true;
+  event.preventDefault();
+  if (busy) return;
+  reset();
+  busy = true; updateExtractButton();
   const inputs = ['excel-files'];
   const files = Array.from($('excel-files').files);
   inputs.forEach(id => $(id).disabled = true);
@@ -35,9 +46,9 @@ $('extract-form').addEventListener('submit', async event => {
     $('grouped-preview').value = result.groupedText;
     $('download').disabled = !result.count;
     $('download-grouped').disabled = !result.groupedText;
-    $('status').textContent = result.count ? `${result.count}행을 추출했습니다. 내용을 확인하고 텍스트 파일을 저장하세요.` : '적요가 있는 행이나 장학헌금 항목이 없습니다.';
-  } catch (error) { $('status').textContent = `추출 실패: ${error.message}`; }
-  finally { $('extract').disabled = false; inputs.forEach(id => $(id).disabled = false); }
+    status(result.count ? '' : '적요가 있는 행이나 장학헌금 항목이 없습니다.');
+  } catch (error) { status(`추출 실패: ${error.message}`); }
+  finally { busy = false; inputs.forEach(id => $(id).disabled = false); updateExtractButton(); }
 });
 function downloadText(text, filename) {
   if (!result?.count) return;
@@ -48,3 +59,4 @@ function downloadText(text, filename) {
 }
 $('download').addEventListener('click', () => downloadText(result?.text, '광고_추출.txt'));
 $('download-grouped').addEventListener('click', () => downloadText(result?.groupedText, '광고_이름목록.txt'));
+updateExtractButton();

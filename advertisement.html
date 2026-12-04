@@ -6,7 +6,7 @@
   <title>광고 | Excel Transfer</title>
   <link rel="stylesheet" href="transfer.css">
   <script src="vendor/xlsx-style.bundle.js" defer></script>
-  <script type="module" src="advertisement.js?v=20261204-accounts"></script>
+  <script type="module" src="advertisement.js?v=20261204-button"></script>
   <style>
     .file-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; margin:20px 0; }
     .file-grid label { display:grid; gap:10px; padding:20px; background:#f5f7f4; border:1px solid #dce5dd; border-radius:10px; }
@@ -28,9 +28,9 @@
         <div class="file-grid">
           <label for="excel-files">엑셀 파일 2개 선택<input id="excel-files" type="file" accept=".xls,.xlsx" multiple required aria-describedby="selected-files"></label>
         </div>
-        <div class="actions"><button id="extract" type="submit">텍스트 추출</button></div>
+        <div class="actions"><button id="extract" type="submit" disabled>텍스트 추출</button></div>
       </form>
-      <p id="status" role="status" aria-live="polite">엑셀 파일 2개를 선택하고 텍스트 추출을 누르세요.</p>
+      <p id="status" role="status" aria-live="polite" hidden></p>
     </section>
     <div class="results-grid">
       <section class="panel"><h2><label for="preview">추출 결과</label></h2><p class="hint">과목·헌금자·적요를 원래 순서대로 표시합니다.</p><textarea id="preview" readonly placeholder="추출한 내용이 여기에 표시됩니다."></textarea><div class="actions"><button id="download" type="button" class="secondary" disabled>추출 결과 저장</button></div></section>
