@@ -26,10 +26,8 @@
       <p id="selected-files" aria-live="polite">선택한 파일이 없습니다.</p>
       <form id="extract-form">
         <div class="file-grid">
-          <label for="excel-files">엑셀 파일 2개 선택<input id="excel-files" type="file" accept=".xls,.xlsx" multiple required aria-describedby="file-help selected-files"></label>
+          <label for="excel-files">엑셀 파일 2개 선택<input id="excel-files" type="file" accept=".xls,.xlsx" multiple required aria-describedby="selected-files"></label>
         </div>
-        <p id="file-help" class="hint">파일 선택창에서 Ctrl 또는 Shift를 누른 채 파일 2개를 함께 선택하세요.</p>
-        <p class="hint">파일별 20MB까지 지원합니다. 첫 번째 파일부터 시트·행 순서대로 추출하며, 한 행을 한 줄로 저장하고 항목은 탭으로 구분합니다. 장학헌금을 제외한 항목은 적요가 비어 있거나 공백뿐이면 제외합니다. 셀 안 줄바꿈은 공백으로 바꿉니다.</p>
         <div class="actions"><button id="extract" type="submit">텍스트 추출</button></div>
       </form>
       <p id="status" role="status" aria-live="polite">엑셀 파일 2개를 선택하고 텍스트 추출을 누르세요.</p>
