@@ -38,7 +38,7 @@ export function serializeTransferRows(rows) {
   return JSON.stringify(parseTransferRows(JSON.stringify(rows)), null, 2) + '\n';
 }
 
-export function createTransferWorkbook(XLSX, rows) {
+export function createTransferWorkbook(XLSX, rows, sheetName = '주일경상비') {
   if (!rows.length) throw new Error('작업 목록에 항목을 추가하세요.');
   const validated = parseTransferRows(JSON.stringify(rows));
   const missing = validated.findIndex(row => row.amount === null || row.amount <= 0);
@@ -63,6 +63,6 @@ export function createTransferWorkbook(XLSX, rows) {
     }
   }
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, sheet, '주일경상비');
+  XLSX.utils.book_append_sheet(workbook, sheet, sheetName);
   return workbook;
 }

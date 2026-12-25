@@ -1,8 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeRecord, nextSunday, validateSunday } from '../cloud-data.js';
+import { makeRecord, nextSunday, validateSunday, validateMonth, previousMonth, copyPayrollRows } from '../cloud-data.js';
 
 const account = {bank:'테스트은행', accountNumber:'001234567890123456', name:'가상 예금주', notes:'교육부'};
+
+test('payroll validates months and copies snapshots without modifying the original', () => {
+  assert.equal(previousMonth('2027-01'),'2026-12');
+  for (const month of ['2026-00','2026-13','2026-1','bad','0000-01']) assert.throws(()=>validateMonth(month));
+  const original = [{...account,amount:2500000}];
+  const copied = copyPayrollRows(original); copied[0].amount = 3000000;
+  assert.equal(original[0].amount,2500000);
+  const record = makeRecord('payroll',original,null,0,'2026-12','now');
+  assert.equal(record.month,'2026-12'); assert.equal(record.version,1);
+  assert.equal(record.rows[0].accountNumber,account.accountNumber);
+  assert.throws(()=>makeRecord('payroll',copied,record,0,'2026-12','later'),/다른 창/);
+});
 test('migration preserves strings, duplicates, order and isolates the saved snapshot', () => {
   const source = [account, {...account}];
   const record = makeRecord('accounts', source, null, 0, undefined, 'server-time');

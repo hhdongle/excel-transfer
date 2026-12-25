@@ -8,7 +8,7 @@ const owner = 'BHImPcznlFZDcrchzxzZqi8oRJd2';
 const account = {bank:'가상은행', accountNumber:'001234567890123456', name:'테스트 예금주', notes:'교육부'};
 let env, db, store;
 before(async () => {
-  env = await initializeTestEnvironment({projectId:'demo-excel-transfer', firestore:{host:'127.0.0.1',port:8080,rules:await readFile(new URL('../firestore.rules',import.meta.url),'utf8')}});
+  env = await initializeTestEnvironment({projectId:'demo-excel-transfer', firestore:{host:'127.0.0.1',port:Number(process.env.PAYROLL_FIRESTORE_PORT || 8080),rules:await readFile(new URL('../firestore.rules',import.meta.url),'utf8')}});
   db = env.authenticatedContext(owner).firestore(); store = createCloudStore(db,sdk,owner);
 });
 beforeEach(async () => env.clearFirestore());
@@ -45,6 +45,22 @@ test('weekly records restore the original account snapshot after master changes'
   assert.equal(old.rows[0].accountNumber,account.accountNumber); assert.equal(old.rows[0].amount,200000);
   assert.deepEqual((await store.listWeeks(owner)).map(x=>x.date),['2026-11-22','2026-11-15']);
   await assert.rejects(store.saveWeek(owner,'2026-11-15',[],0),/다른 창/);
+});
+
+test('monthly payroll is isolated from weeks and copies preserve source month', async () => {
+  await store.savePayrollMonth(owner,'2026-11',[{...account,amount:2000000}],0);
+  const source = await store.readPayrollMonth(owner,'2026-11');
+  source.rows[0].amount = 2100000;
+  await store.savePayrollMonth(owner,'2026-12',source.rows,0);
+  assert.equal((await store.readPayrollMonth(owner,'2026-11')).rows[0].amount,2000000);
+  assert.deepEqual((await store.listPayrollMonths(owner)).map(row=>row.month),['2026-12','2026-11']);
+  assert.deepEqual(await store.listWeeks(owner),[]);
+  await assert.rejects(store.savePayrollMonth(owner,'2026-12',[],0),/다른 창/);
+  await store.savePayrollMonth(owner,'2026-12',[],1);
+  assert.equal((await store.readPayrollMonth(owner,'2026-12')).version,2);
+  const other = env.authenticatedContext('other-user').firestore();
+  await assertFails(sdk.getDoc(sdk.doc(other,`users/${owner}/payrollMonths/2026-11`)));
+  await assertFails(sdk.deleteDoc(sdk.doc(db,`users/${owner}/payrollMonths/2026-11`)));
 });
 test('unauthenticated and different users cannot read or write owner records', async () => {
   await store.saveAccounts(owner,[account],0);

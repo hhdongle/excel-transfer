@@ -16,6 +16,25 @@ export function validateSunday(value) {
   return value;
 }
 
+export function validateMonth(value) {
+  if (typeof value !== 'string' || !/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(value)) throw new Error('급여 월을 YYYY-MM 형식으로 선택하세요.');
+  return value;
+}
+
+export function currentMonth() {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7);
+}
+
+export function previousMonth(value) {
+  validateMonth(value);
+  const [year, month] = value.split('-').map(Number);
+  return validateMonth(`${String(month === 1 ? year - 1 : year).padStart(4, '0')}-${String(month === 1 ? 12 : month - 1).padStart(2, '0')}`);
+}
+
+export function copyPayrollRows(rows) {
+  return validateRows('payroll', rows);
+}
+
 export function nextSunday(today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date())) {
   const date = new Date(`${today}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + (7 - date.getUTCDay()) % 7);
@@ -28,5 +47,6 @@ export function makeRecord(kind, rows, previous, expectedVersion, date, now) {
   const copy = validateRows(kind, rows);
   const result = { schemaVersion: 1, rows: copy, count: copy.length, version: version + 1, createdAt: previous?.createdAt ?? now, updatedAt: now };
   if (kind === 'week') result.date = validateSunday(date);
+  if (kind === 'payroll') result.month = validateMonth(date);
   return result;
 }

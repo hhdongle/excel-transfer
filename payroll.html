@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>목회자 급여 | Excel Transfer</title>
+  <link rel="stylesheet" href="transfer.css?v=20261110-compact">
+  <link rel="stylesheet" href="cloud.css?v=20261110">
+  <script src="vendor/xlsx-style.bundle.js" defer></script>
+  <script type="module" src="payroll.js?v=monthly-v1"></script>
+  <style>
+    .payroll-entry { display:flex; flex-wrap:wrap; align-items:end; gap:8px; }
+    .payroll-entry label { display:grid; gap:4px; flex:1; min-width:115px; }
+    .payroll-entry input { width:100%; }
+    #grid-rows input { width:100%; min-width:100px; }
+    #grid-rows .amount-input { min-width:140px; }
+    #month-status { flex-basis:100%; margin:0; font-size:12px; }
+    .month-panel { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
+    .month-panel .cloud-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .month-panel label { display:inline-flex; gap:6px; align-items:center; }
+    @media(max-width:640px) { .payroll-entry label { flex-basis:45%; } }
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><a href="index.html">EXCEL TRANSFER</a><span>교회 재정 업무</span></div></header>
+  <main class="wrap">
+    <div class="page-heading"><a class="back" href="index.html">← 전체 메뉴</a><h1>목회자 급여</h1><details class="help"><summary>사용 방법</summary><div class="help-content">
+      <p>급여 월을 선택하고 직접 입력하거나 계좌 원본을 검색해 목록에 추가하세요. 목록 안에서 계좌정보와 금액을 수정할 수 있습니다.</p>
+      <p>지난달 복사 또는 특정 달 복사는 선택한 급여 월에 계좌정보·금액을 복제합니다. 복사한 뒤 월별 저장을 눌러야 저장됩니다. 복사 원본 달과 주일경상비 기록은 유지됩니다.</p>
+      <p>저장된 달 불러오기는 해당 월로 이동하여 수정할 때 사용합니다. 금액 미입력 초안도 저장할 수 있으나 은행·계좌번호·이름은 필수입니다. 엑셀 생성은 모든 금액이 1원 이상이어야 합니다.</p>
+      <p>JSON은 파일명에 급여 월을 표시하여 목록을 백업합니다. 가져올 때는 저장할 급여 월을 확인하세요. 엑셀은 기존 이체파일과 동일하게 은행·계좌번호·이름·금액 네 열을 제목 행 없이 생성합니다.</p>
+    </div></details></div>
+    <div class="connection-panels">
+      <section class="panel" id="cloud-auth" aria-label="Firebase 로그인"></section>
+      <section class="panel source-panel"><div class="heading"><h2>1. 계좌 원본</h2><span id="source-count">0건</span></div><div class="actions"><button id="cloud-source" disabled>Firestore 계좌정보 다시 불러오기</button><label class="file-label">계좌 원본 JSON<input id="source-file" type="file" accept=".json,application/json"></label></div><p id="source-info" class="hint">로그인하면 계좌 원본을 자동으로 불러옵니다.</p></section>
+    </div>
+    <section class="panel month-panel" aria-label="월별 저장과 조회">
+      <h2>월별 저장과 조회</h2>
+      <div class="cloud-actions"><label>급여 월 <input id="month-date" type="month" required></label><button id="month-save" disabled>월별 저장</button><button id="month-new" class="secondary">선택 월 새 목록</button></div>
+      <div class="cloud-actions"><label>저장된 달 <select id="month-list" disabled><option value="">저장된 달 선택</option></select></label><button id="month-load" class="secondary" disabled>선택한 달 불러오기</button><button id="month-refresh" class="secondary" disabled>기록 새로고침</button></div>
+      <div class="cloud-actions"><button id="copy-previous" class="secondary" disabled>지난달에서 복사</button><label>복사할 원본 달 <input id="copy-month" type="month"></label><button id="copy-selected" class="secondary" disabled>선택한 달에서 복사</button></div>
+      <p id="month-status" role="status">급여 월을 선택하고 목록 작성 후 월별 저장을 누르세요.</p>
+    </section>
+    <section class="panel grid-panel" aria-labelledby="grid-heading">
+      <div class="heading"><h2 id="grid-heading">2. 급여 목록 <span id="grid-count">0건</span></h2><span id="dirty">변경 사항 없음</span></div>
+      <div class="actions"><button id="export-json" disabled>JSON Export</button><label class="file-label">JSON Import<input id="import-json" type="file" accept=".json,application/json"></label><button id="export-excel" disabled>엑셀 생성 (.xlsx)</button><button id="clear" class="secondary" disabled>목록 비우기</button></div>
+      <p id="export-message" role="status" aria-live="polite" hidden></p><p id="amount-total" class="amount-total" aria-live="polite">합계 0원</p>
+      <div class="table-scroll"><table><caption class="sr-only">월별 목회자 급여 목록</caption><thead><tr><th>순번</th><th>은행</th><th>계좌번호</th><th>이름</th><th>기타</th><th>금액 (원)</th><th>관리</th></tr></thead><tbody id="grid-rows"></tbody></table></div><p id="empty" class="empty">직접 입력하거나 다른 달에서 복사해 목록을 만드세요.</p>
+    </section>
+    <section class="panel"><h2>3. 직접 입력</h2><form id="manual-form" class="payroll-entry"><label>은행<input name="bank" required maxlength="100" autocomplete="off"></label><label>계좌번호<input name="accountNumber" type="text" required maxlength="100" autocomplete="off"></label><label>이름<input name="name" required maxlength="100" autocomplete="off"></label><label>기타<input name="notes" maxlength="1000" autocomplete="off"></label><label>금액 (원)<input name="amount" inputmode="numeric" autocomplete="off" placeholder="미입력 초안 가능"></label><button type="submit">목록 추가</button></form></section>
+    <section class="panel search-panel"><h2>4. 계좌 검색</h2><form id="search-form"><label for="query">은행 · 계좌번호 · 이름 · 기타</label><div class="search-row"><input id="query" type="search" placeholder="이름 또는 계좌정보 검색" autocomplete="off" disabled><button id="search" type="submit" disabled>검색 / Enter</button></div></form></section>
+    <p id="message" role="status" aria-live="polite">직접 입력은 로그인 없이 사용할 수 있습니다. 월별 저장·조회는 로그인 후 이용하세요.</p>
+  </main>
+  <dialog id="matches" aria-labelledby="matches-heading"><div class="heading"><h2 id="matches-heading">검색 결과 선택</h2><button id="close-matches" class="secondary">닫기</button></div><p id="matches-summary"></p><div class="table-scroll"><table><thead><tr><th>은행</th><th>계좌번호</th><th>이름</th><th>기타</th><th>선택</th></tr></thead><tbody id="match-rows"></tbody></table></div></dialog>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-heading"><h2 id="confirm-heading">급여 목록 확인</h2><p id="confirm-text"></p><div class="actions"><button id="confirm-yes">계속</button><button id="confirm-no" class="secondary" autofocus>취소</button></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

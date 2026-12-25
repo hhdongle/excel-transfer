@@ -1,4 +1,4 @@
-import { makeRecord, validateRows, validateSunday } from './cloud-data.js';
+import { makeRecord, validateRows, validateSunday, validateMonth } from './cloud-data.js?v=payroll-v1';
 
 // SDK injection lets the exact same repository run in browser and emulator tests.
 export function createCloudStore(db, sdk, ownerUid) {
@@ -8,6 +8,7 @@ export function createCloudStore(db, sdk, ownerUid) {
   }
   const accountRef = uid => sdk.doc(db, `${base(uid)}/accountBooks/main`);
   const weekRef = (uid, date) => sdk.doc(db, `${base(uid)}/weeks/${validateSunday(date)}`);
+  const monthRef = (uid, month) => sdk.doc(db, `${base(uid)}/payrollMonths/${validateMonth(month)}`);
   async function read(ref, kind) {
     const snap = await sdk.getDocFromServer(ref);
     if (!snap.exists()) return { rows: [], version: 0, exists: false };
@@ -30,6 +31,12 @@ export function createCloudStore(db, sdk, ownerUid) {
     saveAccounts: (uid, rows, version) => save(accountRef(uid), 'accounts', rows, version),
     readWeek: (uid, date) => read(weekRef(uid, date), 'week'),
     saveWeek: (uid, date, rows, version) => save(weekRef(uid, date), 'week', rows, version, date),
+    readPayrollMonth: (uid, month) => read(monthRef(uid, month), 'payroll'),
+    savePayrollMonth: (uid, month, rows, version) => save(monthRef(uid, month), 'payroll', rows, version, month),
+    async listPayrollMonths(uid) {
+      const result = await sdk.getDocsFromServer(sdk.query(sdk.collection(db, `${base(uid)}/payrollMonths`), sdk.orderBy('month', 'desc')));
+      return result.docs.map(item => ({ month: item.id, count: item.data().count, version: item.data().version }));
+    },
     async listWeeks(uid) {
       const result = await sdk.getDocsFromServer(sdk.query(sdk.collection(db, `${base(uid)}/weeks`), sdk.orderBy('date', 'desc')));
       return result.docs.map(item => ({ date: item.id, count: item.data().count, version: item.data().version }));
