@@ -58,6 +58,10 @@ test('monthly payroll is isolated from weeks and copies preserve source month', 
   await assert.rejects(store.savePayrollMonth(owner,'2026-12',[],0),/다른 창/);
   await store.savePayrollMonth(owner,'2026-12',[],1);
   assert.equal((await store.readPayrollMonth(owner,'2026-12')).version,2);
+  await store.saveWeek(owner,'2026-12-06',[{...account,amount:2100000,payrollMonth:'2026-12'},{...account,amount:100}],0);
+  const week=await store.readWeek(owner,'2026-12-06');
+  assert.equal(week.rows[0].payrollMonth,'2026-12');
+  assert.equal(week.rows[1].payrollMonth,undefined);
   const other = env.authenticatedContext('other-user').firestore();
   await assertFails(sdk.getDoc(sdk.doc(other,`users/${owner}/payrollMonths/2026-11`)));
   await assertFails(sdk.deleteDoc(sdk.doc(db,`users/${owner}/payrollMonths/2026-11`)));

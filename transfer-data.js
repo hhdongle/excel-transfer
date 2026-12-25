@@ -25,10 +25,11 @@ export function parseTransferRows(text) {
   if (!Array.isArray(data)) throw new Error('JSON의 최상위 값은 작업 목록 배열이어야 합니다.');
   return data.map((row, index) => {
     if (!row || typeof row !== 'object' || Array.isArray(row)) throw new Error(`${index + 1}번 항목이 올바르지 않습니다.`);
-    const { amount, ...account } = row;
+    const { amount, payrollMonth, ...account } = row;
     try {
       const validated = parseAccounts(JSON.stringify([account]))[0];
-      return { ...validated, amount: parseAmount(amount) };
+      if (payrollMonth !== undefined && (typeof payrollMonth !== 'string' || !/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(payrollMonth))) throw new Error('급여 월 표시가 올바르지 않습니다.');
+      return { ...validated, amount: parseAmount(amount), ...(payrollMonth === undefined ? {} : {payrollMonth}) };
     }
     catch (error) { throw Object.assign(new Error(`${index + 1}번: ${error.message}`), { rowIndex: index }); }
   });

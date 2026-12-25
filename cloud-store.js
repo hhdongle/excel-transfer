@@ -1,4 +1,4 @@
-import { makeRecord, validateRows, validateSunday, validateMonth } from './cloud-data.js?v=payroll-v1';
+import { makeRecord, validateRows, validateSunday, validateMonth } from './cloud-data.js?v=payroll-block-v1';
 
 // SDK injection lets the exact same repository run in browser and emulator tests.
 export function createCloudStore(db, sdk, ownerUid) {

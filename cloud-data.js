@@ -1,5 +1,5 @@
 import { parseAccounts } from './account-data.js';
-import { parseTransferRows } from './transfer-data.js?v=20261109-export-feedback';
+import { parseTransferRows } from './transfer-data.js?v=payroll-block-v1';
 
 export function validateRows(kind, rows) {
   const text = JSON.stringify(rows);

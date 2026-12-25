@@ -1,7 +1,8 @@
 import { parseAccounts } from './account-data.js';
-import { findAccounts, createTransferWorkbook, parseAmount, parseTransferRows, serializeTransferRows } from './transfer-data.js?v=20261109-export-feedback';
+import { findAccounts, createTransferWorkbook, parseAmount, parseTransferRows, serializeTransferRows } from './transfer-data.js?v=payroll-block-v1';
+import { replacePayroll, removePayroll } from './transfer-payroll.js?v=payroll-block-v1';
 
-import { mountCloudAuth, cloudError } from './cloud-client.js';
+import { mountCloudAuth, cloudError } from './cloud-client.js?v=payroll-block-v1';
 import { nextSunday, validateSunday } from './cloud-data.js';
 const $ = id => document.getElementById(id);
 let source = [], rows = [], busy = false, dirty = false;
@@ -36,6 +37,8 @@ function exportFailure(error) {
 }
 
 function controls() {
+  $('payroll-add').disabled = busy || !cloudUser;
+  $('payroll-remove').disabled = busy || !rows.some(row => row.payrollMonth !== undefined);
   for (const id of ['cloud-source', 'week-save', 'week-refresh', 'week-list']) $(id).disabled = busy || !cloudUser;
   $('week-load').disabled = busy || !cloudUser || !$('week-list').value;
   $('week-date').disabled = busy;
@@ -70,12 +73,21 @@ function ask(text) {
 }
 
 function renderGrid() {
+  rows = [...rows.filter(row => row.payrollMonth !== undefined), ...removePayroll(rows)];
   $('grid-count').textContent = `${rows.length}건`;
   $('dirty').textContent = dirty ? 'JSON 백업 필요' : '변경 사항 없음';
   $('empty').hidden = rows.length > 0;
   $('grid-rows').replaceChildren();
   rows.forEach((row, index) => {
+    const payroll = row.payrollMonth !== undefined;
+    if (index === 0 || rows[index - 1].payrollMonth !== row.payrollMonth) {
+      const boundary = document.createElement('tr'), heading = document.createElement('th');
+      boundary.className = 'list-boundary'; heading.colSpan = 7;
+      heading.textContent = payroll ? `목회자 급여 · ${row.payrollMonth}` : '일반 추가 목록';
+      boundary.append(heading); $('grid-rows').append(boundary);
+    }
     const tr = document.createElement('tr');
+    if (payroll) tr.className = 'payroll-row';
     const order = document.createElement('td'); order.textContent = String(index + 1); tr.append(order);
     cells(tr, row);
     const amountCell = document.createElement('td');
@@ -169,6 +181,20 @@ const session = mountCloudAuth($('cloud-auth'), {
       message(accounts.exists ? `Firestore 계좌정보 ${source.length}건을 자동으로 불러왔습니다.` : '서버에 계좌정보가 없습니다. 계좌정보 입력 페이지에서 기존 JSON을 이전하세요.');
     });
   }
+});
+$('payroll-add').onclick = () => run(async () => {
+  const date = validateSunday($('week-date').value), month = date.slice(0,7), ticket = generation;
+  const {store} = await session.getCloud();
+  const data = await store.readPayrollMonth(cloudUser.uid, month);
+  if (ticket !== generation) return;
+  if (!data.exists) throw new Error(`${month}에 저장된 목회자 급여가 없습니다. 목회자 급여 페이지에서 먼저 월별 저장하세요.`);
+  rows = replacePayroll(rows, data.rows, month); dirty = true; renderGrid();
+  message(`${month} 목회자 급여 ${data.rows.length}건을 최신 저장 내용으로 교체했습니다. 일반 추가 목록은 유지됩니다.`);
+});
+$('payroll-remove').onclick = () => run(async () => {
+  const count = rows.filter(row => row.payrollMonth !== undefined).length;
+  if (!count || !await ask(`이체 작업 목록에서 목회자 급여 ${count}건만 삭제할까요? 월별 급여 원본과 일반 추가 목록은 유지됩니다.`)) return;
+  rows = removePayroll(rows); dirty = true; renderGrid(); message('이체 작업 목록의 목회자 급여를 삭제했습니다.');
 });
 async function refreshWeeks() {
   const ticket = generation, {store} = await session.getCloud();

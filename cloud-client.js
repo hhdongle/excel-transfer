@@ -1,5 +1,5 @@
 import { firebaseConfig, OWNER_UID } from './firebase-config.js';
-import { createCloudStore } from './cloud-store.js?v=payroll-v1';
+import { createCloudStore } from './cloud-store.js?v=payroll-block-v1';
 
 let promise;
 export function getCloud() {
