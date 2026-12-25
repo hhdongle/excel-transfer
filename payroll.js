@@ -38,7 +38,6 @@ function exportFailure(error) {
 function controls() {
   for (const id of ['copy-previous','copy-selected']) $(id).disabled = busy || !cloudUser;
   $('copy-month').disabled = busy;
-  $('manual-form').querySelectorAll('input, button').forEach(control => control.disabled = busy);
   for (const id of ['cloud-source', 'month-save', 'month-refresh', 'month-list']) $(id).disabled = busy || !cloudUser;
   $('month-load').disabled = busy || !cloudUser || !$('month-list').value;
   $('month-date').disabled = busy;
@@ -210,18 +209,6 @@ $('month-date').onchange = () => {
   if (rows.length) dirty = true;
   $('month-status').textContent = '선택한 급여 월에 현재 목록을 저장합니다. 다른 달 기록을 자동으로 덮어쓰지 않습니다.';
   renderGrid();
-};
-$('manual-form').onsubmit = event => {
-  event.preventDefault(); if (busy) return;
-  try {
-    const form = event.currentTarget;
-    const item = Object.fromEntries(['bank','accountNumber','name','notes'].map(key => [key,form.elements[key].value.trim()]));
-    const amount = parseAmount(form.elements.amount.value);
-    const validated = parseTransferRows(JSON.stringify([{...item,amount}]))[0];
-    if (rows.length >= 1000) throw new Error('한 목록에는 최대 1,000건까지 입력할 수 있습니다.');
-    rows.push(validated); dirty = true; renderGrid(); form.reset(); form.elements.bank.focus();
-    message('직접 입력한 항목을 추가했습니다. 월별 저장을 눌러 보관하세요.');
-  } catch(error) { message(error.message,true); }
 };
 function copyMonth(getMonth) {
   return run(async () => {
