@@ -133,11 +133,14 @@ function renderTotal() {
 }
 
 function add(row) {
+  if (rows.length >= 1000) { message('한 목록에는 최대 1,000건까지 입력할 수 있습니다.', true); return; }
   rows.push({ ...row, amount: null }); dirty = true; renderGrid();
   message('추가된 항목의 금액을 입력하고 Enter를 누르면 계좌 검색으로 돌아갑니다.');
   showToast(`${row.name} 항목이 추가되었습니다. 현재 ${rows.length}건`);
   $('query').value = '';
-  $('grid-rows').lastElementChild.querySelector('.amount-input').focus();
+  const input = $('grid-rows').lastElementChild.querySelector('.amount-input');
+  input.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  input.focus();
 }
 
 function setSource(parsed, name) {
