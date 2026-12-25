@@ -1,0 +1,13 @@
+.saved-calendar-picker { position:relative; }
+.saved-calendar-picker summary { cursor:pointer; color:#285d45; font-size:13px; padding:7px 10px; border:1px solid #c8d6cc; border-radius:6px; }
+.saved-calendar { position:absolute; top:calc(100% + 6px); left:0; z-index:20; width:min(320px,calc(100vw - 48px)); padding:12px; background:white; border:1px solid #c8d6cc; border-radius:10px; box-shadow:0 8px 24px #19352e33; }
+.calendar-navigation { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.calendar-navigation input { flex:1; min-width:0; }
+.saved-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
+.saved-calendar-grid span { font-size:12px; color:#607167; padding:5px 0; }
+.saved-calendar-grid button { padding:8px 0; border:1px solid transparent; background:#f2f4f1; color:#a1aaa4; font-weight:400; }
+.saved-calendar-grid button:disabled { opacity:1; cursor:default; }
+.saved-calendar-grid .saved-day { background:#285d45; color:white; font-weight:700; }
+.saved-calendar-grid .saved-day:disabled { opacity:.45; }
+.saved-calendar-grid button[aria-pressed=true] { outline:3px solid #c68c22; outline-offset:0; }
+.saved-calendar p { margin:10px 0 0; line-height:1.5; }

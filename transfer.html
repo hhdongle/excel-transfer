@@ -7,7 +7,8 @@
   <link rel="stylesheet" href="transfer.css?v=20261110-compact">
   <link rel="stylesheet" href="cloud.css?v=20261110">
   <script src="vendor/xlsx-style.bundle.js" defer></script>
-  <script type="module" src="transfer.js?v=payroll-block-v1"></script>
+  <script type="module" src="transfer.js?v=saved-calendar-v1"></script>
+  <link rel="stylesheet" href="saved-calendar.css?v=saved-v1">
   <style>.list-boundary th { position:static; background:#e3eee6; color:#285d45; border-top:2px solid #8dab96; padding:8px 10px; }.payroll-row td { background:#f3f8f4; }</style>
 </head>
 <body>
@@ -29,7 +30,7 @@
     </div>
     <section class="panel week-panel"><h2>주일별 저장과 조회</h2>
       <div class="cloud-actions"><label>주일 날짜 <input id="week-date" type="date"></label><button id="week-save" disabled>주일별 저장</button><button id="week-new" class="secondary">새 주일 작업</button></div>
-      <div class="cloud-actions"><label for="week-list">과거 기록</label><select id="week-list" disabled><option value="">저장된 주일 선택</option></select><button id="week-load" class="secondary" disabled>선택한 주일 불러오기</button><button id="week-refresh" class="secondary" disabled>기록 새로고침</button></div>
+      <div class="cloud-actions"><details class="saved-calendar-picker"><summary>저장된 주일 달력</summary><div id="saved-calendar" class="saved-calendar" aria-label="저장된 주일 기록 달력"></div></details><input id="week-list" type="hidden"><span id="week-selected" class="hint">저장된 날짜를 선택하세요.</span><button id="week-load" class="secondary" disabled>선택한 주일 불러오기</button><button id="week-refresh" class="secondary" disabled>기록 새로고침</button></div>
       <p id="week-status" role="status">일요일 날짜별로 저장합니다. 금액이 미입력인 초안도 저장할 수 있습니다.</p>
     </section>
     <section class="panel grid-panel" aria-labelledby="grid-heading">

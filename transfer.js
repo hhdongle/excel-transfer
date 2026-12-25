@@ -1,6 +1,7 @@
 import { parseAccounts } from './account-data.js';
 import { findAccounts, createTransferWorkbook, parseAmount, parseTransferRows, serializeTransferRows } from './transfer-data.js?v=payroll-block-v1';
 import { replacePayroll, removePayroll } from './transfer-payroll.js?v=payroll-block-v1';
+import { mountSavedCalendar } from './saved-calendar.js?v=saved-v1';
 
 import { mountCloudAuth, cloudError } from './cloud-client.js?v=payroll-block-v1';
 import { nextSunday, validateSunday } from './cloud-data.js';
@@ -8,6 +9,11 @@ const $ = id => document.getElementById(id);
 let source = [], rows = [], busy = false, dirty = false;
 let cloudUser = null, generation = 0, loadedWeek = null;
 let toastTimer;
+const savedCalendar = mountSavedCalendar($('saved-calendar'), date => {
+  $('week-list').value = date;
+  $('week-selected').textContent = `${date} 선택됨`;
+  controls();
+}, nextSunday().slice(0,7));
 
 function showToast(text) {
   clearTimeout(toastTimer);
@@ -37,6 +43,7 @@ function exportFailure(error) {
 }
 
 function controls() {
+  savedCalendar.setDisabled(busy || !cloudUser);
   $('payroll-add').disabled = busy || !cloudUser;
   $('payroll-remove').disabled = busy || !rows.some(row => row.payrollMonth !== undefined);
   for (const id of ['cloud-source', 'week-save', 'week-refresh', 'week-list']) $(id).disabled = busy || !cloudUser;
@@ -167,7 +174,8 @@ const session = mountCloudAuth($('cloud-auth'), {
   onUser: async user => {
     const previous = cloudUser, ticket = ++generation;
     cloudUser = user; loadedWeek = null;
-    $('week-list').replaceChildren(new Option('저장된 주일 선택', ''));
+    $('week-list').value = ''; $('week-selected').textContent = '저장된 날짜를 선택하세요.';
+    savedCalendar.setRecords([]); savedCalendar.setSelected('');
     if (!user) {
       if (previous) { source = []; rows = []; dirty = false; setSource([], '로그아웃'); renderGrid(); }
       controls(); return;
@@ -200,9 +208,11 @@ async function refreshWeeks() {
   const ticket = generation, {store} = await session.getCloud();
   const records = await store.listWeeks(cloudUser.uid);
   if (ticket !== generation) return;
-  $('week-list').replaceChildren(new Option('저장된 주일 선택', ''));
-  records.forEach(item => $('week-list').add(new Option(`${item.date} · ${item.count}건`, item.date)));
-  if (loadedWeek && records.some(item => item.date === loadedWeek.date)) $('week-list').value = loadedWeek.date;
+  const selected = loadedWeek?.date ?? $('week-list').value;
+  savedCalendar.setRecords(records);
+  $('week-list').value = records.some(item=>item.date === selected) ? selected : '';
+  savedCalendar.setSelected($('week-list').value);
+  $('week-selected').textContent = $('week-list').value ? `${$('week-list').value} 선택됨` : '저장된 날짜를 선택하세요.';
 }
 function weekFailure(error) {
   $('week-status').textContent = `저장·조회 실패: ${error.message}`;
@@ -244,6 +254,7 @@ $('week-new').onclick = async () => {
   if (rows.length && !await ask('작업 목록을 비우고 새 주일 작업을 시작할까요? 저장한 과거 기록은 유지됩니다.')) return;
   rows = []; loadedWeek = null; dirty = false; $('week-date').value = nextSunday();
   $('week-list').value = ''; $('week-status').textContent = '새 작업입니다. 주일 날짜를 확인하고 작업 후 저장하세요.'; renderGrid();
+  savedCalendar.setSelected(''); $('week-selected').textContent = '저장된 날짜를 선택하세요.';
 };
 $('source-file').onchange = event => {
   const file = event.target.files[0]; if (!file) return;
